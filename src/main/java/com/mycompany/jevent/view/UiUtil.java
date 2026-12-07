@@ -1,9 +1,13 @@
-package com.mycompany.jevent;
+package com.mycompany.jevent.view;
 
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Label;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
+import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
@@ -13,7 +17,10 @@ import java.io.File;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 import java.util.function.Consumer;
+import java.util.function.Function;
 
+import com.mycompany.jevent.model.*;
+import com.mycompany.jevent.controller.*;
 /** Pembantu tampilan yang dipakai banyak layar. */
 public final class UiUtil {
 
@@ -22,7 +29,7 @@ public final class UiUtil {
     public static final DateTimeFormatter FORMAT_PANJANG = DateTimeFormatter.ofPattern("EEEE, dd MMMM yyyy", ID);
     public static final DateTimeFormatter FORMAT_BULAN = DateTimeFormatter.ofPattern("MMMM yyyy", ID);
 
-    public static final String CSS = UiUtil.class.getResource("style.css").toExternalForm();
+    public static final String CSS = UiUtil.class.getResource("/com/mycompany/jevent/view/style.css").toExternalForm();
 
     private UiUtil() { }
 
@@ -33,6 +40,37 @@ public final class UiUtil {
         alert.setContentText(pesan);
         alert.getDialogPane().getStylesheets().add(CSS);
         alert.showAndWait();
+    }
+
+    // Pesan singkat yang dipakai oleh berbagai halaman.
+    public static void info(String judul, String pesan) {
+        alert(Alert.AlertType.INFORMATION, judul, pesan);
+    }
+
+    public static void peringatan(String judul, String pesan) {
+        alert(Alert.AlertType.WARNING, judul, pesan);
+    }
+
+    public static void kesalahan(String judul, String pesan) {
+        alert(Alert.AlertType.ERROR, judul, pesan);
+    }
+
+    public static boolean konfirmasi(String judul, String pesan) {
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+        alert.setTitle(judul);
+        alert.setHeaderText(null);
+        alert.setContentText(pesan);
+        alert.getDialogPane().getStylesheets().add(CSS);
+        return alert.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK;
+    }
+
+    // Membuat kolom tabel dengan cara singkat.
+    public static <T> void tambahKolom(TableView<T> tabel, String judul,
+                                       Function<T, String> pengambilNilai) {
+        TableColumn<T, String> kolom = new TableColumn<>(judul);
+        kolom.setCellValueFactory(data -> new ReadOnlyStringWrapper(
+                pengambilNilai.apply(data.getValue())));
+        tabel.getColumns().add(kolom);
     }
 
     public static Label judulSeksi(String teks) {

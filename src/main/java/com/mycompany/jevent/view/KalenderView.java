@@ -1,4 +1,4 @@
-package com.mycompany.jevent;
+package com.mycompany.jevent.view;
 
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -21,6 +21,8 @@ import java.time.YearMonth;
 import java.util.List;
 import java.util.function.Consumer;
 
+import com.mycompany.jevent.model.*;
+import com.mycompany.jevent.controller.*;
 /** Kalender Event: jadwal kegiatan per tanggal. */
 public class KalenderView {
     private static final String[] NAMA_HARI = {"Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"};
@@ -93,13 +95,16 @@ public class KalenderView {
                     setText(e.getNama() + "\n" + e.getWaktu() + " WIB | " + e.getKota());
                 }
             }
-        });
-        listHari.setOnMouseClicked(ev -> {
-            if (ev.getClickCount() == 2) {
-                Event e = listHari.getSelectionModel().getSelectedItem();
-                if (e != null) {
-                    bukaDetail.accept(e);
-                }
+
+            {
+                // PERBAIKAN: handler klik dua kali dipindah ke tiap sel. Sebelumnya dipasang di
+                // ListView dan membaca item yang terakhir dipilih, sehingga klik dua kali di area
+                // kosong bisa membuka detail event yang tidak sedang diklik.
+                setOnMouseClicked(ev -> {
+                    if (ev.getClickCount() == 2 && !isEmpty() && getItem() != null) {
+                        bukaDetail.accept(getItem());
+                    }
+                });
             }
         });
         Label petunjuk = new Label("Klik dua kali pada event untuk melihat detail.");

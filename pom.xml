@@ -8,6 +8,8 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <maven.compiler.source>17</maven.compiler.source>
         <maven.compiler.target>17</maven.compiler.target>
+        <!-- Hindari kegagalan maven-clean-plugin saat folder target sedang dikunci Windows/OneDrive. -->
+        <maven.clean.skip>true</maven.clean.skip>
     </properties>
     <dependencies>
         <dependency>

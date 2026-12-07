@@ -1,4 +1,4 @@
-package com.mycompany.jevent;
+package com.mycompany.jevent.view;
 
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
@@ -11,6 +11,7 @@ import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
+import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
 import javafx.scene.control.ProgressBar;
 import javafx.scene.control.ScrollPane;
@@ -19,6 +20,7 @@ import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
@@ -36,6 +38,8 @@ import java.io.IOException;
 import java.time.LocalDate;
 import java.util.Map;
 
+import com.mycompany.jevent.model.*;
+import com.mycompany.jevent.controller.*;
 /** Halaman admin: Dashboard, Tambah/Edit/Hapus Event, dan Manajemen Kategori. */
 public class AdminView {
     private final EventManager manager;
@@ -168,6 +172,11 @@ public class AdminView {
         cbKategori.setPromptText("Pilih kategori");
         cbKota.getItems().setAll(EventFactory.DAFTAR_KOTA);
         cbKota.setPromptText("Pilih kabupaten/kota");
+        // PERBAIKAN: setelah setValue(null) (mis. saat Reset form), ComboBox JavaFX tidak lagi
+        // menampilkan promptText sehingga kotaknya tampak kosong. buttonCell ini memaksa
+        // teks petunjuk tetap muncul saat belum ada pilihan.
+        pasangPrompt(cbKategori, "Pilih kategori");
+        pasangPrompt(cbKota, "Pilih kabupaten/kota");
         dpTanggal.setPromptText("Pilih tanggal");
         tfNama.setPromptText("Contoh: Lampung Cosplay Day");
         tfWaktu.setPromptText("Contoh: 10:00 - 18:00");
@@ -286,9 +295,27 @@ public class AdminView {
         tabel.setPlaceholder(new Label("Belum ada event"));
         tabel.setItems(manager.getDaftarEvent());
         tabel.setPrefHeight(240);
-        tabel.setOnMouseClicked(e -> {
-            if (e.getClickCount() == 2) {
-                editTerpilih();
+        // PERBAIKAN: sebelumnya handler dipasang di seluruh tabel, sehingga klik dua kali di header
+        // kolom atau area kosong memunculkan peringatan "Belum Memilih" (atau malah mengedit event
+        // lama yang masih terpilih). Sekarang hanya baris yang berisi data yang bereaksi.
+        tabel.setRowFactory(tv -> {
+            TableRow<Event> baris = new TableRow<>();
+            baris.setOnMouseClicked(ev -> {
+                if (ev.getClickCount() == 2 && !baris.isEmpty()) {
+                    editTerpilih();
+                }
+            });
+            return baris;
+        });
+    }
+
+    /** Menampilkan teks petunjuk pada ComboBox ketika nilainya kosong (null). */
+    private void pasangPrompt(ComboBox<String> cb, String prompt) {
+        cb.setButtonCell(new ListCell<String>() {
+            @Override
+            protected void updateItem(String item, boolean kosong) {
+                super.updateItem(item, kosong);
+                setText(kosong || item == null ? prompt : item);
             }
         });
     }

@@ -1,5 +1,9 @@
 package com.mycompany.jevent;
 
+import com.mycompany.jevent.model.*;
+import com.mycompany.jevent.controller.*;
+import com.mycompany.jevent.view.*;
+
 import javafx.application.Application;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -14,6 +18,7 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
+/** Titik awal aplikasi. Mengatur menu dan perpindahan antarhalaman. */
 public class App extends Application {
 
     private final EventManager manager = new EventManager();

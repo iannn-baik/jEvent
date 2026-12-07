@@ -1,4 +1,4 @@
-package com.mycompany.jevent;
+package com.mycompany.jevent.controller;
 
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -14,10 +14,13 @@ import java.util.Map;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
 
+import com.mycompany.jevent.model.*;
 /** Pusat pengelolaan data event & kategori (dipakai pengunjung dan admin). */
 public class EventManager {
     private final ObservableList<Event> daftarEvent = FXCollections.observableArrayList();
     private final ObservableList<String> daftarKategori = FXCollections.observableArrayList();
+    // Data peserta dikelola selama aplikasi berjalan.
+    private final ObservableList<Peserta> daftarPeserta = FXCollections.observableArrayList();
     private final Penyimpanan penyimpanan = new Penyimpanan();
 
     public EventManager() {
@@ -49,13 +52,44 @@ public class EventManager {
         if (idx >= 0) {
             baru.setDilihat(lama.getDilihat());
             daftarEvent.set(idx, baru);
+            for (Peserta peserta : daftarPeserta) {
+                if (peserta.untukEvent(lama)) {
+                    peserta.pindahKe(baru);
+                }
+            }
             simpan();
         }
     }
 
     public void hapusEvent(Event event) {
         daftarEvent.remove(event);
+        daftarPeserta.removeIf(p -> p.untukEvent(event));
         simpan();
+    }
+
+    // ================= PESERTA =================
+
+    public ObservableList<Peserta> getDaftarPeserta() {
+        return daftarPeserta;
+    }
+
+    public long jumlahPeserta(Event event) {
+        return daftarPeserta.stream().filter(p -> p.untukEvent(event)).count();
+    }
+
+    /** Menolak email yang sudah terdaftar pada event yang sama. */
+    public boolean daftarkan(Event event, Peserta peserta) {
+        boolean sudahTerdaftar = daftarPeserta.stream().anyMatch(p ->
+                p.untukEvent(event) && p.getEmail().equalsIgnoreCase(peserta.getEmail()));
+        if (sudahTerdaftar) {
+            return false;
+        }
+        daftarPeserta.add(peserta);
+        return true;
+    }
+
+    public void hapusPeserta(Peserta peserta) {
+        daftarPeserta.remove(peserta);
     }
 
     /** True kalau sudah ada event dengan nama & tanggal sama (selain yang sedang diedit). */
