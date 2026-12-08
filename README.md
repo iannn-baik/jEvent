@@ -1,37 +1,10 @@
 # J-EVENT - Sistem Informasi Jadwal Event Jejepangan di Lampung
 
-Aplikasi desktop JavaFX (Maven) untuk melihat dan mengelola jadwal event jejepangan
-(cosplay, anime gathering, festival Jepang, dan sejenisnya) di Provinsi Lampung.
-
-## Fitur Pengunjung
-- **Beranda**: event akan datang, event populer, dan yang baru ditambahkan
-- **Jelajahi Event**: pencarian + filter kategori, tanggal, dan lokasi
-- **Kalender Event**: kalender bulanan, klik tanggal untuk melihat event
-- **Detail Event**: poster, tanggal, waktu, lokasi, harga, deskripsi, jumlah peserta
-- **Daftar Jadi Peserta**: form pendaftaran (nama, email, no. HP) di halaman detail event.
-  Pendaftaran ditutup otomatis kalau event sudah selesai, dan satu email hanya bisa
-  mendaftar satu kali per event.
-
-## Fitur Admin
-Menu **Admin** -> login (username `aku admin kau member`, sandi `admin123`; diubah di `App.java`)
-- **Dashboard**: statistik event, kategori, lokasi, dan total peserta
-- **Tambah / Kelola Event**: tambah, edit, hapus event (termasuk upload poster)
-- **Peserta Event**: lihat peserta per event (atau semua), dan hapus peserta
-- **Manajemen Kategori**: tambah / hapus kategori
 
 ## Penyimpanan data
 Data tersimpan otomatis di folder `.jevent` pada home user:
 `events.tsv`, `kategori.txt`, `peserta.tsv`, dan folder `poster/`.
 Hapus folder itu untuk mengembalikan data contoh.
-
-## Struktur kode (`src/main/java/com/mycompany/jevent`)
-| Peran | File |
-|---|---|
-| Model | `Event` (abstract), `CosplayEvent`, `AnimeGathering`, `FestivalJepang`, `KompetisiCosplay`, `EventUmum`, `Peserta`, `Admin` |
-| Logika & data | `EventManager`, `EventFactory`, `Penyimpanan` |
-| Tampilan pengunjung | `App`, `BerandaView`, `JelajahView`, `KalenderView`, `DetailEventDialog`, `FormPendaftaran` |
-| Tampilan admin | `LoginView`, `AdminView` (kerangka), `DashboardTab`, `EventTab`, `PesertaTab`, `KategoriTab` |
-| Pembantu | `UiUtil` |
 
 ## Konsep OOP
 - **Encapsulation**: atribut `private` + getter/setter (`Event`, `Peserta`, `Admin`)
@@ -70,12 +43,6 @@ Hapus folder itu untuk mengembalikan data contoh.
 - Form pendaftaran: nama wajib, format email, format nomor HP, email ganda per event -> `Alert`
 - `try-catch` untuk `NumberFormatException` (harga) dan `IOException` (poster dan file data)
 
-## Menjalankan
-Butuh JDK 17+ dan Maven.
-
-    mvn clean javafx:run
-
-Di NetBeans: klik kanan project -> **Run**.
 
 ## Pengujian (Unit Test)
 Unit test memakai **JUnit 5** dan ada di `src/test/java/com/mycompany/jevent/`.
@@ -92,7 +59,3 @@ Unit test memakai **JUnit 5** dan ada di `src/test/java/com/mycompany/jevent/`.
 Setiap tes mengikuti pola **Arrange-Act-Assert** dan mencakup skenario normal, kasus batas, dan exception.
 Tes yang menyentuh file memakai folder sementara (`user.home` dialihkan), jadi **data asli di `~/.jevent` tidak tersentuh**.
 
-### Menjalankan tes
-    mvn test
-
-Di NetBeans: klik kanan project -> **Test** (atau `Alt+F6`). Hasil hijau (Passed) muncul di panel *Test Results*.
